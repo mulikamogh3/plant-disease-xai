@@ -12,4 +12,4 @@ pandas
 matplotlib
 pillow
 tabulate
-streamlit>=1.36
+streamlit>=1.50

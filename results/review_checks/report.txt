@@ -1,0 +1,101 @@
+TEST A  Attention vs behaviour (does low LFS predict a flip under Mixed-Rand?)
+        Expect: a NEGATIVE Spearman rho and higher flip% in the lowest-LFS quarter.
+          model        mode  spearman_LFS_vs_flip  flip%_Q1 lowest LFS  flip%_Q2  flip%_Q3  flip%_Q4 highest LFS  flip%_all
+      ResNet-50      Normal                -0.070                  5.9       2.5       2.3                   2.2        3.2
+      ResNet-50 BG-Suppress                -0.029                  1.0       0.3       0.4                   0.3        0.5
+EfficientNet-B0      Normal                 0.032                  9.3      10.3      12.3                  12.2       11.0
+EfficientNet-B0 BG-Suppress                -0.020                  0.9       0.4       0.3                   0.6        0.6
+       ViT-S/16      Normal                 0.112                 11.9       9.0      13.7                  21.9       14.1
+       ViT-S/16 BG-Suppress                -0.008                  0.7       0.0       0.4                   0.4        0.4
+
+TEST B  Grad-CAM deletion (prob drop when deleting the hottest pixels vs another image's hot region vs coldest)
+        Expect: 'top' drops much more than 'other_image' and 'bottom' -> the heatmap is faithful.
+region                                 bottom  other_image    top
+model           mode        deleted_%                            
+EfficientNet-B0 BG-Suppress 10         -0.001        0.062  0.163
+                            20         -0.001        0.188  0.363
+                            30         -0.001        0.334  0.517
+                            50          0.003        0.506  0.671
+                Normal      10          0.000        0.014  0.034
+                            20         -0.002        0.049  0.107
+                            30         -0.001        0.129  0.229
+                            50          0.032        0.345  0.486
+ResNet-50       BG-Suppress 10          0.002        0.075  0.175
+                            20          0.002        0.220  0.440
+                            30          0.003        0.372  0.643
+                            50          0.010        0.532  0.773
+                Normal      10          0.003        0.057  0.108
+                            20          0.008        0.181  0.269
+                            30          0.012        0.304  0.428
+                            50          0.033        0.515  0.642
+ViT-S/16        BG-Suppress 10          0.001        0.017  0.070
+                            20          0.001        0.046  0.197
+                            30          0.002        0.127  0.394
+                            50          0.016        0.302  0.671
+                Normal      10          0.001        0.009  0.034
+                            20          0.003        0.025  0.134
+                            30          0.019        0.082  0.286
+                            50          0.104        0.320  0.573
+
+TEST C  Mask-edge controls
+        Expect: bgonly_grow15 stays above 10% chance (background really informative);
+        gap_same_class near 0 while gap_diff_class is large (the class clue is in the background, not the edge);
+        gap_diff_class_ring7 close to gap_diff_class (not caused by the paste edge).
+          model        mode  lab_acc  bgonly_acc  bgonly_grow7  bgonly_grow15  gap_diff_class  gap_diff_class_ring7  gap_same_class
+      ResNet-50      Normal    99.23        22.2          14.5           12.4            2.79                  0.81            0.62
+      ResNet-50 BG-Suppress    99.19        13.5          12.1           11.9            0.07                 -0.04            0.08
+EfficientNet-B0      Normal    99.82        24.0          19.9           19.3           10.83                  3.41            0.66
+EfficientNet-B0 BG-Suppress    99.60        12.5          12.7           10.8            0.29                 -0.04            0.23
+       ViT-S/16      Normal    99.85        27.9          21.0           18.8           13.88                  4.41            0.82
+       ViT-S/16 BG-Suppress    99.49         6.0           5.8            5.7            0.15                  0.04            0.19
+
+TEST D  PlantDoc per-class recall (95% bootstrap CI)
+          model        mode            class   n  recall  ci_lo  ci_hi
+      ResNet-50      Normal   Bacterial spot 110     0.9    0.0    2.7
+      ResNet-50      Normal     Early blight  88    64.8   54.5   73.9
+      ResNet-50      Normal      Late blight 111    77.5   69.4   84.7
+      ResNet-50      Normal        Leaf mold  91     4.4    1.1    8.8
+      ResNet-50      Normal         Septoria 151    33.1   25.8   40.4
+      ResNet-50      Normal Yellow leaf curl  76    14.5    6.6   22.4
+      ResNet-50      Normal     Mosaic virus  54     0.0    0.0    0.0
+      ResNet-50      Normal          Healthy  63     6.3    1.6   12.7
+      ResNet-50 BG-Suppress   Bacterial spot 110     4.5    0.9    9.1
+      ResNet-50 BG-Suppress     Early blight  88    37.5   28.4   47.7
+      ResNet-50 BG-Suppress      Late blight 111    84.7   77.5   91.0
+      ResNet-50 BG-Suppress        Leaf mold  91     2.2    0.0    5.5
+      ResNet-50 BG-Suppress         Septoria 151    41.1   33.8   48.3
+      ResNet-50 BG-Suppress Yellow leaf curl  76     2.6    0.0    6.6
+      ResNet-50 BG-Suppress     Mosaic virus  54     3.7    0.0    9.3
+      ResNet-50 BG-Suppress          Healthy  63    20.6   11.1   31.7
+EfficientNet-B0      Normal   Bacterial spot 110     0.9    0.0    2.7
+EfficientNet-B0      Normal     Early blight  88    48.9   38.6   59.1
+EfficientNet-B0      Normal      Late blight 111    85.6   79.3   91.9
+EfficientNet-B0      Normal        Leaf mold  91     0.0    0.0    0.0
+EfficientNet-B0      Normal         Septoria 151    21.2   14.6   28.5
+EfficientNet-B0      Normal Yellow leaf curl  76    21.1   11.8   30.3
+EfficientNet-B0      Normal     Mosaic virus  54     0.0    0.0    0.0
+EfficientNet-B0      Normal          Healthy  63     1.6    0.0    6.3
+EfficientNet-B0 BG-Suppress   Bacterial spot 110     1.8    0.0    4.5
+EfficientNet-B0 BG-Suppress     Early blight  88    54.5   44.3   64.8
+EfficientNet-B0 BG-Suppress      Late blight 111    80.2   72.1   87.4
+EfficientNet-B0 BG-Suppress        Leaf mold  91     3.3    0.0    7.7
+EfficientNet-B0 BG-Suppress         Septoria 151    13.9    8.6   19.9
+EfficientNet-B0 BG-Suppress Yellow leaf curl  76    28.9   18.4   39.5
+EfficientNet-B0 BG-Suppress     Mosaic virus  54     1.9    0.0    5.6
+EfficientNet-B0 BG-Suppress          Healthy  63     9.5    3.2   17.5
+       ViT-S/16      Normal   Bacterial spot 110     4.5    0.9    9.1
+       ViT-S/16      Normal     Early blight  88    62.5   52.3   72.7
+       ViT-S/16      Normal      Late blight 111    79.3   72.1   86.5
+       ViT-S/16      Normal        Leaf mold  91     7.7    3.3   13.2
+       ViT-S/16      Normal         Septoria 151    18.5   11.9   24.5
+       ViT-S/16      Normal Yellow leaf curl  76    11.8    5.3   19.7
+       ViT-S/16      Normal     Mosaic virus  54     0.0    0.0    0.0
+       ViT-S/16      Normal          Healthy  63     7.9    1.6   15.9
+       ViT-S/16 BG-Suppress   Bacterial spot 110    13.6    7.3   20.0
+       ViT-S/16 BG-Suppress     Early blight  88    67.0   56.8   76.1
+       ViT-S/16 BG-Suppress      Late blight 111    72.1   63.1   80.2
+       ViT-S/16 BG-Suppress        Leaf mold  91     1.1    0.0    3.3
+       ViT-S/16 BG-Suppress         Septoria 151    26.5   19.2   33.8
+       ViT-S/16 BG-Suppress Yellow leaf curl  76    15.8    7.9   25.0
+       ViT-S/16 BG-Suppress     Mosaic virus  54     0.0    0.0    0.0
+       ViT-S/16 BG-Suppress          Healthy  63     7.9    1.6   15.9

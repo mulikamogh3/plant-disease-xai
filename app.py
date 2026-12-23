@@ -35,9 +35,31 @@ st.set_page_config(page_title="Plant Disease XAI", page_icon="🌿", layout="wid
 
 
 # ------------------------------------------------------------------ loading
+# Checkpoints are too big for git. When a best.pt file is missing (e.g. on Streamlit Cloud),
+# it is downloaded once from the GitHub Release below. Asset names: <model>_<mode>.pt for runs/,
+# finetune_<model>_<mode>.pt for runs_finetune/ (PREPARE_RELEASE.bat makes these copies).
+RELEASE_URL = "https://github.com/mulikamogh3/plant-disease-xai/releases/download/models-v1"
+
+
+def ensure_checkpoint(path, runs_dir, name, mode):
+    if path.exists():
+        return
+    prefix = "" if runs_dir == "runs" else "finetune_"
+    url = f"{RELEASE_URL}/{prefix}{name}_{mode}.pt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".part")
+    try:
+        torch.hub.download_url_to_file(url, str(tmp), progress=False)
+        tmp.replace(path)
+    except Exception:
+        if tmp.exists():
+            tmp.unlink()
+
+
 @st.cache_resource(show_spinner="Loading model…")
-def load_model(name, mode):
-    path = RUNS / f"{name}_{mode}" / "best.pt"
+def load_model(name, mode, runs_dir="runs"):
+    path = ROOT / runs_dir / f"{name}_{mode}" / "best.pt"
+    ensure_checkpoint(path, runs_dir, name, mode)
     if not path.exists():
         return None, None
     ck = torch.load(path, map_location=DEVICE, weights_only=False)
@@ -114,10 +136,16 @@ def explain(model, x01, mask=None):
 st.sidebar.title("🌿 Plant Disease XAI")
 model_label = st.sidebar.selectbox("Model", list(MODEL_NAMES))
 model_name = MODEL_NAMES[model_label]
+VERSIONS = {"Original (trained on lab photos)": "runs", "Fine-tuned on field photos": "runs_finetune"}
+version = st.sidebar.radio("Model version", list(VERSIONS))
+run_dir = VERSIONS[version]
 source = st.sidebar.radio("Image source", ["Lab test image", "Upload your own", "Farm photo (PlantDoc)"])
 
 pv = read_csv(PV_CSV)
 field = read_csv(FIELD_CSV)
+PD_TEST = ROOT / "data" / "_pd_test.csv"
+if run_dir == "runs_finetune" and PD_TEST.exists():
+    field = read_csv(PD_TEST)   # only the 150 held-out photos the fine-tuned models never trained on
 x01, mask, true_label, caption = None, None, None, ""
 
 if source == "Lab test image":
@@ -157,7 +185,7 @@ else:
     else:
         if st.sidebar.button("🎲 Another farm photo") or "fidx" not in st.session_state:
             st.session_state.fidx = int(np.random.randint(len(field)))
-        row = field.iloc[st.session_state.fidx]
+        row = field.iloc[st.session_state.fidx % len(field)]
         x01 = to_tensor01(center_224(Image.open(row["image"])))
         true_label, caption = int(row["label"]), Path(row["image"]).name
 
@@ -181,9 +209,9 @@ with tab_pred:
         for col, mode in zip(cols[1:], MODES):
             with col:
                 st.subheader(MODES[mode])
-                model, epoch = load_model(model_name, mode)
+                model, epoch = load_model(model_name, mode, run_dir)
                 if model is None:
-                    st.error(f"Missing runs/{model_name}_{mode}/best.pt")
+                    st.error(f"Missing {run_dir}/{model_name}_{mode}/best.pt")
                     continue
                 r = explain(model, x01, mask)
                 ok = "" if true_label is None else ("✅" if r["pred"] == true_label else "❌")

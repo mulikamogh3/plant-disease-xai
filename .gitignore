@@ -22,3 +22,15 @@ Thumbs.db
 
 # Streamlit
 .streamlit/secrets.toml
+runs_finetune/
+release_upload/
+
+# Conference papers: share only after the proceedings rules allow it
+RAIT2027_*
+IRIS27_*
+IRIS2027_Final/
+app_backup_before_finetune.py
+results/poster_figures/
+
+# Kolhapur farm photos stay private (survey report shared only on request)
+docs/Kolhapur_*

@@ -1,0 +1,7 @@
+model,mode,n_all,mean_conf_all,top_predicted,n_classes_used,n_expert_labelled,ACCURACY_vs_expert_%,agree_with_AI_draft_%(not accuracy),young_n,young_healthy_rate_%,young_plant_focus,young_plant_area,young_focus_below_area_%,baseline_vs_bgs_agree_%
+ResNet-50,Normal,661,66.0,"Early blight 294, Late blight 275, Septoria 76, Bacterial spot 9",7,0,,19.5,121,0.0,0.477,0.394,20.7,54.6
+ResNet-50,BG-Suppress,661,64.8,"Late blight 377, Early blight 151, Bacterial spot 98, Septoria 28",7,0,,11.0,121,0.0,0.668,0.394,1.7,54.6
+EfficientNet-B0,Normal,661,66.7,"Late blight 436, Early blight 183, Septoria 36, Yellow leaf curl 6",4,0,,9.8,121,0.0,0.456,0.394,41.3,54.2
+EfficientNet-B0,BG-Suppress,661,53.8,"Late blight 360, Early blight 176, Healthy 112, Yellow leaf curl 6",7,0,,14.6,121,0.0,0.831,0.394,5.0,54.2
+ViT-S/16,Normal,661,83.4,"Late blight 393, Early blight 243, Bacterial spot 20, Septoria 2",6,0,,15.9,121,0.0,0.405,0.394,51.2,48.4
+ViT-S/16,BG-Suppress,661,78.9,"Late blight 309, Bacterial spot 177, Early blight 145, Septoria 20",5,0,,17.1,121,0.0,0.731,0.394,25.6,48.4

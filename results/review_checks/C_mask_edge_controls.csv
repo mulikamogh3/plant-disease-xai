@@ -1,0 +1,7 @@
+model,mode,lab_acc,bgonly_acc,bgonly_grow7,bgonly_grow15,gap_diff_class,gap_diff_class_ring7,gap_same_class
+ResNet-50,Normal,99.23,22.2,14.5,12.4,2.79,0.81,0.62
+ResNet-50,BG-Suppress,99.19,13.5,12.1,11.9,0.07,-0.04,0.08
+EfficientNet-B0,Normal,99.82,24.0,19.9,19.3,10.83,3.41,0.66
+EfficientNet-B0,BG-Suppress,99.6,12.5,12.7,10.8,0.29,-0.04,0.23
+ViT-S/16,Normal,99.85,27.9,21.0,18.8,13.88,4.41,0.82
+ViT-S/16,BG-Suppress,99.49,6.0,5.8,5.7,0.15,0.04,0.19

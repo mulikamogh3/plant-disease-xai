@@ -1,0 +1,7 @@
+model,mode,best_epoch,test_n,field_acc_before,field_acc_after,after_ci_lo,after_ci_hi,field_f1_before,field_f1_after,lab_acc,lab_lfs,lab_gap
+resnet50,baseline,12,150,28.0,53.333,46.0,61.333,19.261,49.367,98.532,0.92,3.781
+resnet50,bgsuppress,8,150,31.333,50.667,43.333,58.667,22.947,46.678,98.568,0.994,0.367
+efficientnet_b0,baseline,10,150,25.333,58.667,51.333,66.667,16.782,58.382,99.743,0.822,10.499
+efficientnet_b0,bgsuppress,6,150,22.667,52.0,44.667,60.0,17.621,50.8,99.192,0.993,0.367
+vit_small,baseline,4,150,24.667,51.333,43.333,58.667,16.175,52.19,99.559,0.613,14.758
+vit_small,bgsuppress,7,150,27.333,55.333,47.333,63.333,18.857,53.324,99.523,0.947,0.22

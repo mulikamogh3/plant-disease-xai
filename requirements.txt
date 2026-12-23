@@ -1,7 +1,10 @@
-# Install PyTorch FIRST, built for CUDA 12.8 (needed for RTX 50-series GPUs):
+# Local GPU setup: install PyTorch FIRST, built for CUDA 12.8 (RTX 50-series):
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-# then:
-#   pip install -r requirements.txt
+# then:  pip install -r requirements.txt
+# On Streamlit Cloud the line below makes pip pick the small CPU-only build of PyTorch.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
 timm>=1.0
 scikit-learn
 scipy
